@@ -1,0 +1,25 @@
+name: Public content check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No private value in a tracked file
+        env:
+          FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}
+        run: python3 scripts/check_terms.py
+      - name: The term list was read
+        # A pull request from a fork gets no secret. A push to main must always check the terms.
+        if: github.event_name == 'push'
+        env:
+          FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}
+        run: test -n "$FORBIDDEN_TERMS" || { echo "Set the FORBIDDEN_TERMS secret."; exit 1; }

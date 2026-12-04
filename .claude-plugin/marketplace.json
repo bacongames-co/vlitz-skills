@@ -1,0 +1,13 @@
+{
+  "name": "vlitz",
+  "description": "Skills for game studios that build on Vlitz: integrate the Vlitz Unity SDK, add Vlitz systems, and pass build readiness.",
+  "owner": {
+    "name": "Vlitz"
+  },
+  "plugins": [
+    {
+      "name": "vlitz",
+      "source": "./plugins/vlitz"
+    }
+  ]
+}

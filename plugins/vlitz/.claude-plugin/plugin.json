@@ -1,0 +1,16 @@
+{
+  "name": "vlitz",
+  "version": "0.1.0",
+  "description": "Integrate the Vlitz Unity SDK, add Vlitz systems to a game, and prepare a build that passes Vlitz build readiness. The skills read every rule from the Vlitz MCP at run time, so they keep no copy of a rule.",
+  "author": {
+    "name": "Vlitz"
+  },
+  "homepage": "https://portal.vlitz.co",
+  "keywords": [
+    "vlitz",
+    "unity",
+    "game backend",
+    "build readiness",
+    "android"
+  ]
+}
