@@ -14,8 +14,10 @@ import argparse
 import gzip
 import json
 import os
+import ssl
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -94,21 +96,55 @@ def collect(repo: Path, upload: dict) -> dict:
     }
 
 
+HEADERS = {"Content-Type": "application/json", "Content-Encoding": "gzip", "User-Agent": "vlitz-preflight"}
+
+
+def refused(code: int, detail: str):
+    if code == 404:
+        raise SystemExit(f"The upload link is unknown or expired: call builds.readiness.preflight again. ({detail})")
+    raise SystemExit(f"Vlitz answered HTTP {code}: {detail}")
+
+
+def tls_context():
+    """The system's certificates; certifi's when installed. The python.org build for macOS has none of its own."""
+    try:
+        import certifi  # noqa: PLC0415 - optional
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
+def post_with_curl(url: str, body: bytes) -> dict:
+    """The same request through curl, which reads the operating system's certificates."""
+    with tempfile.NamedTemporaryFile(suffix=".json.gz", delete=False) as handle:
+        handle.write(body)
+    try:
+        args = ["curl", "-sS", "-X", "POST", "--data-binary", f"@{handle.name}", "--max-time", "180", "-w", "\n%{http_code}"]
+        for name, value in HEADERS.items():
+            args += ["-H", f"{name}: {value}"]
+        done = subprocess.run([*args, url], capture_output=True)
+    finally:
+        os.unlink(handle.name)
+    if done.returncode != 0:
+        raise SystemExit(f"curl could not reach Vlitz: {done.stderr.decode('utf-8', 'replace').strip()}")
+    text, _, code = done.stdout.decode("utf-8", "replace").rpartition("\n")
+    if code.strip() != "200":
+        refused(int(code or 0), text[:500])
+    return json.loads(text)
+
+
 def post(url: str, evidence: dict) -> dict:
     body = gzip.compress(json.dumps(evidence).encode("utf-8"))
-    request = urllib.request.Request(url, data=body, method="POST", headers={
-        "Content-Type": "application/json",
-        "Content-Encoding": "gzip",
-        "User-Agent": "vlitz-preflight",
-    })
+    request = urllib.request.Request(url, data=body, method="POST", headers=HEADERS)
     try:
-        with urllib.request.urlopen(request, timeout=180) as response:
+        with urllib.request.urlopen(request, timeout=180, context=tls_context()) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", "replace")[:500]
-        if error.code == 404:
-            raise SystemExit(f"The upload link is unknown or expired: call builds.readiness.preflight again. ({detail})")
-        raise SystemExit(f"Vlitz answered HTTP {error.code}: {detail}")
+        refused(error.code, error.read().decode("utf-8", "replace")[:500])
+    except urllib.error.URLError as error:
+        if not isinstance(error.reason, ssl.SSLCertVerificationError):
+            raise SystemExit(f"Vlitz could not be reached: {error.reason}")
+        return post_with_curl(url, body)
 
 
 def main() -> int:
