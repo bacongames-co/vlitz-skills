@@ -31,6 +31,11 @@ PATTERNS = {
 SKIP = {"scripts/check_terms.py"}
 
 
+def real(what, value):
+    """A hex string of few distinct digits is a bit mask, such as Unity's layer matrix (ffff...), not a secret."""
+    return what != "a long hex secret" or len(set(value.lower())) > 4
+
+
 def tracked_files():
     out = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True).stdout
     return [path for path in out.decode().split("\0") if path and path not in SKIP]
@@ -47,7 +52,7 @@ def main():
             continue
         for number, line in enumerate(lines, 1):
             for what, pattern in PATTERNS.items():
-                if pattern.search(line):
+                if any(real(what, match.group(0)) for match in pattern.finditer(line)):
                     problems.append(f"{path}:{number}: {what}")
             lowered = line.lower()
             for index, term in enumerate(terms):

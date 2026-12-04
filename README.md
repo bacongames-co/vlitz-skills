@@ -15,7 +15,7 @@ Skills for game studios that build on [Vlitz](https://portal.vlitz.co). They hel
 ## Install in Claude Code
 
 ```
-/plugin marketplace add <owner>/vlitz-skills
+/plugin marketplace add bacongames-co/vlitz-skills
 /plugin install vlitz@vlitz
 ```
 
@@ -40,6 +40,8 @@ readiness files to Vlitz, and Vlitz answers with the same rows that a readiness 
 
 **The skills do not copy the SDK.** They install it from npm (`com.vlitz.sdk`).
 
+**A worked example:** [vlitz-unity-example](https://github.com/bacongames-co/vlitz-unity-example) is a small Unity project that follows the integration guide: the backend wall, its seam test and the boot.
+
 ## Skills
 
 | Skill | Does |
@@ -58,3 +60,7 @@ as `<your-environment-id>`. Run the check before you push:
 ```
 python3 scripts/check_terms.py
 ```
+
+## Licence
+
+MIT. See `LICENSE`. The Vlitz Unity SDK has its own licence, on npm.
