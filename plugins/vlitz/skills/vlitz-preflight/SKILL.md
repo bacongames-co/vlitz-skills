@@ -20,26 +20,54 @@ Call the MCP tool `builds.readiness.preflight` with the game (`gameSlug`). The a
 If the tool refuses because the game's Release profile is not a Unity project, stop. This skill reads a
 Unity project only.
 
-Save the answer as JSON in a temporary file outside the repository.
+## 2. Collect the files and send them
 
-## 2. Send the files
+This step needs the game repository on this machine and a shell. Without them, stop and say so.
 
-From the game repository:
+Collect the files with a command or a short program, not by reading each one into the conversation: a game
+can have thousands of code files. Keep the request body and the answer in a temporary folder outside the
+repository. Send only the files named below, and send them only to `uploadUrl`.
 
-```
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/vlitz-preflight/scripts/preflight.py" --upload <answer.json> --out <result.json>
-```
+**Before you collect.** Ask the person to save the project in Unity, because Unity writes `ProjectSettings`
+at that moment. Find the repository root with `git rev-parse --show-toplevel`. The Unity project is at
+`unityProjectPath` below that root, and it must hold a `ProjectSettings` folder. If it does not, stop.
 
-The script reads the working tree: the files git tracks, and new files that git does not ignore. So save
-the editor's changes first (Unity writes `ProjectSettings` when you save the project). A file in Git LFS
-must be pulled.
+**The body** is one JSON object. `bodyFormat` in the answer describes it, and wins if it differs from this
+table. Each path is relative to `unityProjectPath`, with `/` separators. Read each file as UTF-8, and replace
+the bytes that are not valid.
 
-The script prints the FAIL, WARN and MANUAL rows, and writes every row to the result file. It exits 1
-when a row failed.
+| Field | Content |
+| --- | --- |
+| `files` | An object with one entry for each path in `files` of the answer: the file's text, or `null` when the file is absent. Never leave an absent file out. |
+| `code` | A list of `{"path", "text"}`: each file under `codeRoot` that ends with `codeExtension`. Leave out a file when `/` plus its path contains a part from `codeExclude`. |
+| `namedFiles` | A list of `{"path", "text"}`: each file under `codeRoot` whose file name is in `namedFiles`. A name that starts with `*` matches every file name with that ending. `codeExclude` does not apply here. |
+| `codeTruncated` | `true` when a code file was left out for size, if not `false`. Add up the sizes of the `code` files in bytes. Skip a file that would take the total over `maxCodeBytes`, and go on with the next one. |
+| `commit` | `{"sha": "..."}` with the output of `git rev-parse --verify HEAD`, or an empty `sha` when that command fails. |
+
+**Which files are under `codeRoot`.** Take the ones that git tracks and the new ones that git does not ignore.
+Run this in the Unity project folder, so that the paths are relative to it:
+`git ls-files -z --cached --others --exclude-standard -- <codeRoot>`. Sort the paths, remove duplicates, and
+leave out a file that was deleted from the disk. The command does not list the files inside a git submodule.
+If there is a submodule under `codeRoot`, tell the person that its code was not checked.
+
+**Git LFS.** A file whose text starts with `version https://git-lfs.github.com/spec/` is a pointer, not the
+content. This applies to every file you send. Run `git lfs pull`, then collect again. If a pointer remains, stop
+and say which file.
+
+**Send it.** Compress the body with gzip. POST it to `uploadUrl` with the headers
+`Content-Type: application/json` and `Content-Encoding: gzip`. No other credential is needed. Allow three
+minutes. On HTTP 404 the link is unknown or expired: go back to step 1. On any other error, show the answer
+and stop.
+
+**The answer** holds `rows`, the counts `failedRows` and `manualRows`, and `notChecked`. Each row has `gate`,
+`name`, `status` and `detail`. A status is FAIL, WARN, MANUAL, PASS, SKIP or INFO. First say how many files you
+sent for `files`, `code` and `namedFiles`, without the `null` entries. Then show the FAIL, WARN and MANUAL rows,
+in that order.
 
 ## 3. Fix the rows
 
-Read each FAIL row's `detail`. It names the file and the value. For the rule behind a gate, read
+Read each FAIL row's `detail`. It names the file and the value. An empty expected value means that the game's
+record in Vlitz is missing, so the fix is there and not in the project. For the rule behind a gate, read
 `vlitz.docs.publishing.build-readiness-runbook` and find the gate id (B1, B5, ...).
 
 Sort each FAIL row by who fixes it:
@@ -55,7 +83,7 @@ repository owns.
 
 ## 4. Report
 
-Give one line per row that is not PASS: status, gate, name, and what was done. Then list `notChecked`:
+Give one line per FAIL, WARN and MANUAL row: status, gate, name, and what was done. Then list `notChecked`:
 a preflight is not a readiness pass. The pass runs on the Release AAB that Vlitz builds.
 
 ## Lessons from real integrations
