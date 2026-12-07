@@ -6,6 +6,8 @@
     "name": "Vlitz"
   },
   "homepage": "https://portal.vlitz.co",
+  "repository": "https://github.com/bacongames-co/vlitz-skills",
+  "documentationUrl": "https://github.com/bacongames-co/vlitz-skills#readme",
   "privacyPolicyUrl": "https://vlitz.co/privacy-policy",
   "keywords": [
     "vlitz",
