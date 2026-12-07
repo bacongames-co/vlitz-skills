@@ -3,9 +3,8 @@
 Skills for game studios that build on [Vlitz](https://portal.vlitz.co). They help you do three things:
 
 1. Integrate the Vlitz Unity SDK in a game.
-2. Add Vlitz systems to the game: analytics, economy, in-app purchases, rewarded ads, leaderboards and
-   notifications.
-3. Prepare the game so that its Release build passes Vlitz build readiness the first time.
+2. Check the project before you build it.
+3. Run or read a Vlitz build readiness check on a Release build, and understand each failed row.
 
 ## You need
 
@@ -30,13 +29,16 @@ configuration.
 
 ## How the skills work
 
-**The skills keep no copy of a rule.** Each skill reads the current rules from the Vlitz MCP each time it
-runs (the `vlitz.docs.*` tools): the integration guide, the analytics naming conventions, the build
-readiness runbook. When a rule changes in Vlitz, every studio gets the change at once, with no plugin
-update.
+**Every instruction is in the plugin.** The skills hold their own steps. From the Vlitz MCP they read data only:
+your games, environments, builds and the rows of a check. A change to a step is a new version of the plugin.
 
-**A check that build readiness makes runs in Vlitz, not here.** The preflight skill sends your project's
-readiness files to Vlitz, and Vlitz answers with the same rows that a readiness pass makes.
+**A check that build readiness makes runs in Vlitz, not here.** The preflight skill asks you first. Then it sends
+your project's settings files and the C# code under `Assets` to `portal.vlitz.co`. Vlitz checks them, answers with
+the rows and does not store the files. The skill lists each file it sends.
+
+**The plugin runs nothing by itself.** It has no hooks, no scripts and no programs. The setup skill adds two
+packages to your `Packages/manifest.json` when you agree, each at a fixed version: the Vlitz SDK from npm, and
+NativeWebSocket from GitHub. Unity downloads them.
 
 **The skills do not copy the SDK.** They install it from npm (`com.vlitz.sdk`).
 
@@ -49,8 +51,6 @@ readiness files to Vlitz, and Vlitz answers with the same rows that a readiness 
 | `vlitz-setup` | Installs the SDK, creates the config, and adds the boot. |
 | `vlitz-preflight` | Checks your working tree against the build readiness rows, before you build. |
 | `vlitz-readiness` | Runs or reads a readiness pass on a build, and explains each failed row. |
-
-More skills follow, one for each Vlitz system.
 
 ## Contributing
 
