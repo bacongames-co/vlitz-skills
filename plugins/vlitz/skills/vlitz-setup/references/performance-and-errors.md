@@ -52,15 +52,15 @@ private void MarkSpan(string label)
 
 1. In Play mode, move through three screens.
 2. Read `IsReporting`, `CurrentScene` and `QueuedCount` on `VlitzServices.Performance` from a temporary development
-   hook. `CurrentScene` follows each screen.
+   script. `CurrentScene` follows each screen.
 3. Call `await VlitzServices.Performance.FlushAsync()`. The answer has `Enabled` `true`.
 4. Call `ua.metrics.performance` with `gameSlug`, `environmentSlug`, `from`, `to` and `slice` `scene`. Each screen
    has a row.
-5. Remove the temporary hook.
+5. Remove the temporary script.
 
 ## Error reporting
 
-`VlitzServices.Initialize` installs a log hook. After that, the SDK captures each uncaught exception on any thread,
+`VlitzServices.Initialize` adds a log handler. After that, the SDK captures each uncaught exception on any thread,
 groups it, counts it, and files it as an incident in the Portal. The common case needs no code.
 
 ### Turn it on
@@ -94,9 +94,9 @@ Call `parameters.set` on the Development environment with the namespace `diagnos
 
 ### Check
 
-1. In Play mode, from a temporary development hook, call
+1. In Play mode, from a temporary development script, call
    `VlitzServices.Errors.Report(new System.Exception("vlitz setup check"), "setup")`, then
    `await VlitzServices.Errors.FlushAsync()`.
 2. Call `incidents.list` with `gameSlug`, `environmentSlug` and `source` `Client`. The incident is there, with the
    Editor platform.
-3. Remove the temporary hook. Set `captureInEditor` to `false` in the config asset.
+3. Remove the temporary script. Set `captureInEditor` to `false` in the config asset.

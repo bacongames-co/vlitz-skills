@@ -13,7 +13,7 @@ synchronous, returns nothing and cannot throw.
   compile. A new name needs a platform change.
 - Reports group events by event name, by `source` (the key) and by `stepIndex` (the number). Every other value is
   a property, which no report can group by.
-- The platform session (install, session start, session end) needs no code.
+- The platform records a new player, each session start and each session end itself. They need no code.
 
 ## Turn reporting on
 
@@ -77,7 +77,7 @@ has happened, not when its screen opens. The shared numbers keep their keys in e
 | 140 to 190 | `first_<what>_<verb>` | The game's own firsts, in tens, such as 150 `first_upgrade_bought` |
 
 - A step added later takes a free number between two tens: 55 between 50 and 60. No shipped step moves.
-- The SDK sends each step number once per install, so a call on every pass is safe.
+- The SDK sends each step number once, and keeps a record of it on the device. A call on every pass is safe.
 - Steps can arrive out of order. The funnel counts players per step.
 
 ## The telemetry seam
@@ -149,7 +149,7 @@ before `Initialize`: check it.
 ## Register the FTUE steps
 
 Call `ua.ftue.steps.set` with `gameSlug` and `steps`: one `{stepIndex, stepKey, sentWhen}` for each step that the build
-sends. `sentWhen` is a short phrase, such as "the first level is won". The registry is per game, not per environment.
+sends. `sentWhen` is a short phrase, such as "the first level is won". The registered steps are per game, not per environment.
 
 - The tool refuses a shared number with another key, a key in 41 to 84 without `tutorial_`, and a key in 140 to 190
   without `first_`. It refuses one key at two numbers.
@@ -157,18 +157,18 @@ sends. `sentWhen` is a short phrase, such as "the first level is won". The regis
 - The tool needs the capability `ua.ftue.manage`, which the Developer and Operator roles have. If it is refused,
   give the person the list of steps for an operator.
 
-Read the registry back with `ua.ftue.steps.list`.
+Read the registered steps back with `ua.ftue.steps.list`.
 
 ## Do not implement these
 
 The server or the SDK sends them. A copy from the game counts each one twice, and nothing removes the extra rows.
 
-- `install.recorded`, `session.start`, `session.end`.
+- The platform's own events for a new player, a session start and a session end.
 - `purchase.iap.completed`, `purchase.iap.failed`, `ad.rewarded`, ad revenue, IAP orders.
 - `client.ad.shown` and `client.ad.failed` for a Vlitz rewarded ad, and the MAX user id.
 - `client.purchase.started` and `client.purchase.failed` when the game buys through `Store.BuyAsync`.
-- `client.perf.memory_warning`, `client.app.backgrounded`, `client.app.unclean_exit`, `client.app.exit_reason`,
-  `client.perf.hang`, `client.net.connect_failed`, `client.net.recovered`.
+- The SDK's own device events: a memory warning, a hang, a move to the background, an unclean exit, the exit
+  reason, a failed connection and a recovered connection.
 
 ## Later, when the game needs them
 
@@ -182,12 +182,12 @@ The server or the SDK sends them. A copy from the game counts each one twice, an
 ## Check
 
 1. In Play mode, play from the boot to the main menu, through one round.
-2. Call `await VlitzServices.Analytics.FlushAsync()` from a temporary development hook. The answer says
+2. Call `await VlitzServices.Analytics.FlushAsync()` from a temporary development script. The answer says
    `accepted N, dropped 0`. `reporting disabled` means that the switch is off, or that the SDK did not see it yet.
-3. Call `ua.metrics.client_events` with `gameSlug`, `environmentSlug`, `from` (the start of the tester's install day,
+3. Call `ua.metrics.client_events` with `gameSlug`, `environmentSlug`, `from` (the start of the day when the tester first opened the game,
    in Unix seconds) and `to` (now), and these `reads`:
    - `client.ftue.step` with `slice` `stepIndex`: each step that the build sent.
    - `client.round.started`, `client.round.completed`, `client.round.failed` with `slice` `stepIndex`.
    - `client.report.rejected` with `slice` `source`: no rows. A row names the reason for each dropped event.
 4. Call `ua.metrics.ftue_funnel` with the same arguments. No step has `keyMismatch`.
-5. Remove the temporary hook.
+5. Remove the temporary script.

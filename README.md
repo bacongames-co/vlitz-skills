@@ -3,7 +3,7 @@
 Skills for game studios that build on [Vlitz](https://portal.vlitz.co). They help you do three things:
 
 1. Integrate the Vlitz Unity SDK in a game: the session, the economy, analytics, frame time and errors, and on
-   request the store, rewarded ads and install attribution.
+   request the store, rewarded ads and campaign attribution.
 2. Check the project before you build it.
 3. Run or read a Vlitz build readiness check on a Release build, and understand each failed row.
 
@@ -58,7 +58,7 @@ NativeWebSocket from GitHub. Unity downloads them.
 
 | Skill | Does |
 | --- | --- |
-| `vlitz-setup` | Recommends the Unity editor, installs the SDK, and integrates the session, economy, analytics, frame time and errors. Store, ads and attribution on request. |
+| `vlitz-setup` | Recommends the Unity editor, adds the SDK, and integrates the session, economy, analytics, frame time and errors. Store, ads and attribution on request. |
 | `vlitz-preflight` | Checks your working tree against the build readiness rows, before you build. |
 | `vlitz-readiness` | Runs or reads a readiness pass on a build, and explains each failed row. |
 

@@ -56,7 +56,7 @@ Call `store.manage` with `action` `versions.publish`. A version is published who
 The store dictates the order. The Play Console makes no in-app product until an uploaded build declares
 `com.android.vending.BILLING`, and a Play product id is permanent: it cannot be renamed or deleted.
 
-1. Install `com.unity.purchasing` 5.4.3 or newer. Ship the client lane below. Upload a build to a Play track.
+1. Add `com.unity.purchasing` 5.4.3 or newer to the project. Ship the client lane below. Upload a build to a Play track.
 2. Agree the product ids with the person, and pin them in a test. Create the products in the Play Console.
 3. Call `store.skus.manage` with `action` `save`, one row per product and platform: `code` (what an IAP offer names
    in its `costCode`), `platform` `Android`, `productId` (the Play id), `productType` (`Consumable`,
@@ -65,8 +65,8 @@ The store dictates the order. The Play Console makes no in-app product until an 
 5. Call `store.iap.settings` with `iapEnabled` `true`, `googlePackageName` (the game's package), and
    `googleValidationMode` `Both`. On the Development environment, set `allowSandboxReceipts` `true`. Keep it off
    where real players are.
-6. A person loads the store credentials in the Portal: **LiveOps ▸ Store ▸ Settings**. They are write-only, and no
-   MCP tool sets them.
+6. A person enters the store's validation keys in the Portal: **LiveOps ▸ Store ▸ Settings**. They are
+   write-only, and no MCP tool sets them.
 
 - `productType` decides consume or acknowledge on Google. A consumable saved as non-consumable cannot be bought
   twice.
@@ -129,7 +129,7 @@ Google Play has no sandbox store. It has licence testers, who buy with a test ca
 
 1. In the Play Console, open **Setup ▸ License testing**, and add each tester's Google account.
 2. Add the same accounts as testers on a track. Internal testing is the fastest.
-3. Install the app from Play. A sideloaded build gets no test purchases.
+3. Get the app from its Play track. A build that is copied to the device by hand gets no test purchases.
 4. Checkout must show "Test card, always approves".
 5. `allowSandboxReceipts` is `true` on the Development environment.
 

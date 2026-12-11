@@ -36,14 +36,14 @@ For each FAIL, WARN and MANUAL row, give:
 
 ## 3. Record and sign off
 
-`builds.readiness.record` records a row that a person checked by hand: on a phone, or in a browser. Give
+`builds.readiness.record` records a row that a person checked by hand: on a phone, or in a publisher console. Give
 the gate, the name, the status, and what was seen. Never record a PASS that nobody checked.
 
-Only a person signs a pass off. An agent never does.
+Only a person signs a pass off. Claude never does.
 
 ## What a pass needs
 
-- A Release AAB built by Vlitz from a pushed commit.
+- A Release AAB that Vlitz built from a commit on the remote repository.
 - The game's records in Vlitz: package name, ad units, the UA environment.
 - The game's integrations: the store and ad accounts.
 

@@ -1,19 +1,19 @@
-# Install attribution and consent (optional lane)
+# Campaign attribution and consent (optional lane)
 
 Do this lane only when the person asks. It applies to SDK 0.72.1.
 
 ## What it does, and what it does not do
 
-- **The install claim** tells Vlitz which campaign brought an install. Without it, every install is organic in Vlitz,
-  while the install count still looks right.
-- **It does not change Meta, Google or TikTok numbers.** Those networks attribute their own installs, and their
-  installs and spend reach the platform on the server side. Meta optimizes; Vlitz measures. These are two lanes, not
+- **The attribution claim** tells Vlitz which campaign brought a new player. Without it, every new player is
+  organic in Vlitz, while the count of new players still looks right.
+- **It does not change Meta, Google or TikTok numbers.** Those networks attribute their own conversions, and their
+  counts and spend reach the platform on the server side. Meta optimizes; Vlitz measures. These are two lanes, not
   a choice.
 - **Conversion consent** tells the platform whether it may send the player's in-game conversions to ad networks.
 
-## The install claim
+## The attribution claim
 
-The SDK has no native dependency. On Android, the game installs the Play Install Referrer library, calls it, and
+The SDK has no native dependency. On Android, the game adds the Google Play referrer library, calls it, and
 gives the SDK the result. In `Backend`, before the first `StartSession`:
 
 ```csharp
@@ -24,11 +24,11 @@ VlitzServices.Client.Attribution = VlitzAttributionClaim.FromInstallReferrer(
     installBeginTimestampSeconds: details.InstallBeginTimestampSeconds);
 ```
 
-- **Send it on every launch. Never detect an install yourself.** The server reads the claim only when it creates the
+- **Send it on every launch. Never detect a first launch yourself.** The server reads the claim only when it creates the
   player. A late claim is harmless.
 - **Build it fresh each launch,** and store nothing.
-- **Pass both timestamps.** A Play referrer survives an uninstall. Without the click time, a reinstall months later
-  is credited to the old campaign again. A `0` counts as missing.
+- **Pass both timestamps.** A Play referrer stays on the device after the game is removed. Without the click time,
+  the same game on that device months later is credited to the old campaign again. A `0` counts as missing.
 - **`hasDeviceConsent` defaults to `false`, and `false` is safe.** Without it, the platform makes no hashed device id.
   The click id and the referrer still work.
 - iOS or web: `VlitzAttributionClaim.FromDeepLink(url, hasDeviceConsent: deviceConsent)`. A web game passes the
@@ -85,9 +85,9 @@ analytics.RecordAttributionSdkStatus("failed", "meta", "init_timeout");    // no
 
 ## Check
 
-1. On a clean device, install the game from Play through a link that carries a referrer, for example
-   `https://play.google.com/store/apps/details?id=<package>&referrer=utm_source%3Dsetup_check%26utm_campaign%3Dsetup_check`.
+1. On a clean device, get the game from its Google Play listing, through a listing link with the `referrer`
+   parameter `utm_source=setup_check&utm_campaign=setup_check`, encoded.
 2. Call `ua.metrics.client_events` with `gameSlug`, the `environmentSlug` that the build names, `eventName`
-   `client.ftue.step`, `dimension` `campaign`, and `from` and `to` around the install day. The campaign `setup_check` has a row.
+   `client.ftue.step`, `dimension` `campaign`, and `from` and `to` around the day of the check. The campaign `setup_check` has a row.
 3. If the game ships an attribution SDK: call `ua.metrics.client_events` with `eventName`
    `client.attribution.sdk_status` and `slice` `source`. Each launch has one `active` row.

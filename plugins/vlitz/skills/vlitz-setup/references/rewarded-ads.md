@@ -12,9 +12,9 @@ on the normal push.
 `AdsManager` starts on `NoopAdProvider`, which reports every placement unavailable. So the seam can ship before the
 ad network, and the surfaces stay hidden.
 
-## Install the ad network
+## Add the ad network
 
-1. Install AppLovin MAX as a **UPM package**, `com.applovin.mediation.ads`, 8.0.0 or newer. The SDK's
+1. Add AppLovin MAX as a **UPM package**, `com.applovin.mediation.ads`, 8.0.0 or newer. The SDK's
    `AppLovinMaxAdProvider` compiles only then. A `.unitypackage` import puts MAX in `Assembly-CSharp`, which a
    package assembly cannot reference, and the adapter does not compile. Move MAX to UPM, or implement
    `IVlitzAdProvider` in `Backend`.
@@ -22,15 +22,15 @@ ad network, and the surfaces stay hidden.
 3. **Each network needs two halves:** its adapter package in `Packages/manifest.json`, and the network mapped on the
    ad unit in the MAX dashboard. One half without the other fails with no message, as a smaller waterfall.
    - Adapter packages are per platform: `com.applovin.mediation.adapters.<network>.android`. `google` is AdMob,
-     `facebook` is Meta, `unityads` is Unity Ads. List the registry instead of a guess:
-     `https://unity.packages.applovin.com/-/v1/search?text=applovin&size=100`.
-   - Each adapter adds exactly one line to `mainTemplate.gradle`. Run **Force Resolve** after each change, and
+     `facebook` is Meta, `unityads` is Unity Ads. Take each name from
+     **AppLovin ▸ Integration Manager**, not from a guess.
+   - Each adapter adds exactly one line to the Android main template in `Assets/Plugins/Android`. Run **Force Resolve** after each change, and
      compare the template. The difference proves that the adapter is in the build.
    - The resolver cannot create `Assets/Plugins/Android`. Create the folder before the first native dependency.
 4. **The Google adapter needs the AdMob app id** in MAX's settings. With the field empty, MAX logs an error and
    writes nothing. The build uploads, then crashes on the device when the ad lane starts. `games.identity` gives the
    game's `admob_app_id`.
-5. Never install a second mediation SDK beside MAX, and never the standalone Unity Ads package beside the MAX Unity
+5. Never add a second mediation SDK beside MAX, and never the standalone Unity Ads package beside the MAX Unity
    Ads adapter. The build fails on duplicate classes.
 
 ## Consent
@@ -44,8 +44,8 @@ Consent must reach the network before it initializes. The SDK ships no consent U
 
 - A value passed on top of a consent platform can hide the form. That loses Google and Meta ads in the EEA and the
   UK, and the build looks healthy elsewhere.
-- The flow is build-time configuration, in `ProjectSettings/AppLovinInternalSettings.json`. Its privacy policy URL
-  must be a real page.
+- The flow is build-time configuration, in **AppLovin ▸ Integration Manager**. Its privacy policy address must
+  be a real page.
 - The flow off and `Unset` together means that nothing sets consent. Do not ship that pair.
 - After the form ran, `ads.IsNetworkUserConsentSet` is `true`. `null` means that the provider cannot answer.
 - The provider refuses to initialize for an age-restricted player.
@@ -69,11 +69,10 @@ them. A new environment has one disabled example row.
 - After a publish, read `ads.placements.list` again, and check the values that you changed and the ones that you did
   not.
 
-Two credentials complete the lane, both console work for a person:
+Two values complete the lane, both console work for a person:
 
-- The AppLovin SSV (server-side verification) key, in the platform's ad-network credentials. `ads.credentials.hints`
-  shows whether it is set.
-- The server-side callback URL on each ad unit in the AppLovin dashboard. It is per environment.
+- The AppLovin SSV (server-side verification) key, which a person sets on the platform.
+- The server-side callback address on each ad unit in the AppLovin dashboard. It is per environment.
 
 Without them, a placement that requires verification stays pending, and expires without a grant.
 
