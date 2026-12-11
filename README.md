@@ -65,10 +65,19 @@ NativeWebSocket from GitHub. Unity downloads them.
 ## Contributing
 
 CI fails when a tracked file holds a private value: an id, a key, an email address. Use a placeholder such
-as `<your-environment-id>`. Run the check before you push:
+as `<your-environment-id>`.
+
+CI also fails when the plugin's text holds what the Claude directory refuses: a command, an install step, a
+web address, a domain, a settings or credentials file name, a hook. Such text can stay only in
+`plugins/vlitz/README.md` and in the link fields of `plugin.json` and `.mcp.json`. Describe the step without
+it. A line that the plugin needs goes in `ALLOWED` in `scripts/check_directory_text.py`, with its reason, and
+the same reason goes in an appeal. The check also parses the YAML front matter of each skill.
+
+Run both checks before you push. The front matter check needs PyYAML.
 
 ```
 python3 scripts/check_terms.py
+python3 scripts/check_directory_text.py
 ```
 
 ## Licence
