@@ -2,7 +2,8 @@
 
 Skills for game studios that build on [Vlitz](https://portal.vlitz.co). They help you do three things:
 
-1. Integrate the Vlitz Unity SDK in a game.
+1. Integrate the Vlitz Unity SDK in a game: the session, the economy, analytics, frame time and errors, and on
+   request the store, rewarded ads and install attribution.
 2. Check the project before you build it.
 3. Run or read a Vlitz build readiness check on a Release build, and understand each failed row.
 
@@ -32,13 +33,17 @@ configuration.
 **Every instruction is in the plugin.** The skills hold their own steps. From the Vlitz MCP they read data only:
 your games, environments, builds and the rows of a check. A change to a step is a new version of the plugin.
 
+**The setup skill writes to your Development environment only.** It creates your currencies, item types and
+economy reasons there, registers your FTUE steps, and turns on the analytics, frame time and error reports. It
+never writes Staging or Production. It lists each write in the plan before it starts.
+
 **A check that build readiness makes runs in Vlitz, not here.** The preflight skill asks you first. Then it sends
 your project's settings files and the C# code under `Assets` to `portal.vlitz.co`. Vlitz checks them, answers with
 the rows and does not store the files. The skill lists each file it sends.
 
 **The setup skill uses defaults.** A studio that starts with Vlitz has no basis to make most choices, so the skill
-makes them: Unity 6000.3.28f1 (Unity 6.3 LTS) for a new project, the game's Development environment, the session
-only, and a committed config. It shows the plan with each default and asks one question: can it continue? You
+makes them: Unity 6000.3.28f1 (Unity 6.3 LTS) for a new project, the game's Development environment, the shared
+analytics keys and FTUE step numbers, and a committed config. It shows the plan with each default and asks one question: can it continue? You
 can change any default in your answer.
 
 **The plugin runs nothing by itself.** It has no hooks, no scripts and no programs. The setup skill adds two
@@ -53,7 +58,7 @@ NativeWebSocket from GitHub. Unity downloads them.
 
 | Skill | Does |
 | --- | --- |
-| `vlitz-setup` | Recommends the Unity editor, installs the SDK, creates the config, and adds the boot. |
+| `vlitz-setup` | Recommends the Unity editor, installs the SDK, and integrates the session, economy, analytics, frame time and errors. Store, ads and attribution on request. |
 | `vlitz-preflight` | Checks your working tree against the build readiness rows, before you build. |
 | `vlitz-readiness` | Runs or reads a readiness pass on a build, and explains each failed row. |
 
