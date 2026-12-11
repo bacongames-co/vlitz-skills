@@ -1,6 +1,6 @@
 {
   "name": "vlitz",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Add the Vlitz Unity SDK to a game, check the project before a build, and read or run Vlitz build readiness checks. Needs a Vlitz Portal account.",
   "author": {
     "name": "Vlitz"

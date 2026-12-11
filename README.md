@@ -36,6 +36,11 @@ your games, environments, builds and the rows of a check. A change to a step is 
 your project's settings files and the C# code under `Assets` to `portal.vlitz.co`. Vlitz checks them, answers with
 the rows and does not store the files. The skill lists each file it sends.
 
+**The setup skill uses defaults.** A studio that starts with Vlitz has no basis to make most choices, so the skill
+makes them: Unity 6000.3.28f1 (Unity 6.3 LTS) for a new project, the game's Development environment, the session
+only, and a committed config. It shows the plan with each default and asks one question: can it continue? You
+can change any default in your answer.
+
 **The plugin runs nothing by itself.** It has no hooks, no scripts and no programs. The setup skill adds two
 packages to your `Packages/manifest.json` when you agree, each at a fixed version: the Vlitz SDK from npm, and
 NativeWebSocket from GitHub. Unity downloads them.
@@ -48,7 +53,7 @@ NativeWebSocket from GitHub. Unity downloads them.
 
 | Skill | Does |
 | --- | --- |
-| `vlitz-setup` | Installs the SDK, creates the config, and adds the boot. |
+| `vlitz-setup` | Recommends the Unity editor, installs the SDK, creates the config, and adds the boot. |
 | `vlitz-preflight` | Checks your working tree against the build readiness rows, before you build. |
 | `vlitz-readiness` | Runs or reads a readiness pass on a build, and explains each failed row. |
 
