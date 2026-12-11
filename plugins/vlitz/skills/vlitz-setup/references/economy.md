@@ -146,8 +146,10 @@ private static void Queue(ClientEconomyEntry entry)
 This is the server-authority model. It is a gameplay change, and this setup does not make it. When the person asks
 for it, these rules apply:
 
-- **Subscribe to both pushes:** `VlitzServices.Currencies.BalanceChanged` and `VlitzServices.Inventory.ItemChanged`.
-  Without the inventory push, a store purchase grants on the server, and the player sees nothing until a later read.
+- **Subscribe to both pushes:** `VlitzServices.Currencies.Updated` and `VlitzServices.Inventory.Updated`. Each one
+  fires after any change to its set, from a refresh or a push. `BalanceChanged` and `ItemChanged` name the one
+  currency or item that changed. Without the inventory push, a store purchase grants on the server, and the player
+  sees nothing until a later read.
 - **Guard your own echo.** A refresh and a grant of the game's own also raise the events. A re-sync on those loops.
   Keep a counter around each call.
 - **Read through the manager** (`RefreshAsync`, `EnsureLoadedAsync`), not the raw client. The manager writes the

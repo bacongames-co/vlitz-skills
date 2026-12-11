@@ -47,6 +47,7 @@ plan.
 | Analytics keys | The shared vocabularies: screen keys, round modes, progression tracks and the shared FTUE step numbers. See `references/telemetry.md`. |
 | Report switches | `analytics.clientReportEnabled`, `performance.clientReportEnabled` and `diagnostics.clientReportEnabled` set to `true` on Development only. |
 | Parameter writes | `hypothesisMetric` `d1Retention`, `hypothesisDirection` `NoChange`, and a `hypothesisNote` that starts with `Vlitz setup:`. The MCP refuses an agent's parameter write without them. |
+| Roles | The Development writes need `rewards.manage` (currencies, item types) and `parameters.write` (reasons, ceilings, report switches). By default the Operator, Admin and Owner roles hold both, and the Developer role holds neither. The FTUE registry needs `ua.ftue.manage`. When the MCP refuses a write for a permission, do not retry it. Keep it in the report, as a write for a person with that role. |
 
 | Lane | Default | Reference |
 | --- | --- | --- |
