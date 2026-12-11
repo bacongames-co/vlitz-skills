@@ -35,6 +35,7 @@ plan.
 | Game | The game that the person names. If they name none: the studio's only game, or the game whose `Package` is the project's Android application id. See step 2. |
 | Environment | The game's Development environment: `Slug` `develop`, or `dev` in an older game. Staging or Production only when the person names it. |
 | SDK version | `com.vlitz.sdk` 0.72.1, and NativeWebSocket at the pinned commit. Keep a version that the game already pins. |
+| Advertising ID | Declared from the first build, in an Android library in the project. See step 5. |
 | Lanes | Boot, economy, telemetry, frame time and errors (the table below). The optional lanes only when the person asks. |
 | Names | `<Game>` is `productName` from `ProjectSettings/ProjectSettings.asset`, in PascalCase with no spaces. The folders are `Assets/<Game>/Game`, `Assets/<Game>/Backend` and `Assets/<Game>/Tests`. The assemblies are `<Game>.Game`, `<Game>.Backend` and `<Game>.Tests`. An existing gameplay asmdef keeps its name and folder. |
 | Config asset | `Assets/Vlitz/VlitzConfig.asset`, committed. A Development environment id can be public. |
@@ -119,6 +120,8 @@ Find these in the code with searches. Do not read every file into the conversati
 8. **Packages that are already there:** `com.unity.purchasing`, `com.applovin.mediation.ads` (a UPM package, or
    MAX scripts in `Assets/MaxSdk`), the Facebook SDK, Firebase, the Google Play referrer library.
 9. **`Application.targetFrameRate`**, and where the game sets it.
+10. **The advertising ID permission.** An Android library or manifest under `Assets/Plugins/Android` that already
+    declares `com.google.android.gms.permission.AD_ID`.
 
 If a released build already has players with balances on their devices, stop and ask. See "Live players" in
 `references/economy.md`.
@@ -129,7 +132,8 @@ Show the plan in one message:
 
 1. The editor version. If it is not 6000.3.28f1, add the build machine note from step 1.
 2. The game, and the environment: its name and slug.
-3. The package lines that step 5 adds, and the optional packages that the game already has.
+3. The package lines that step 5 adds, the advertising ID library that it creates, and the optional packages that
+   the game already has.
 4. The folders and assemblies that step 6 creates, and the gameplay asmdef that it changes.
 5. The seams: each interface, and each place in gameplay code that gets a seam call.
 6. The config asset, and that it is committed.
@@ -142,7 +146,7 @@ Show the plan in one message:
 Ask one question: can you continue with this plan? After the person agrees, do not stop for the defaults.
 When a step is done, show what it changed.
 
-## 5. Add the packages
+## 5. Add the packages and the advertising ID
 
 Add these lines to `Packages/manifest.json`. Keep the entries that are already there.
 
@@ -171,6 +175,26 @@ Add these lines to `Packages/manifest.json`. Keep the entries that are already t
   MAX ads, `com.unity.mobile.notifications` 2.1.0 or newer for Android notifications. If the game already has
   one of them at an older version, report it. Do not upgrade it.
 - Never copy the SDK into `Assets/`.
+
+Then declare the advertising ID. Google Play compares the app's answer under **App content ▸ Advertising ID** in
+the Play Console with the `com.google.android.gms.permission.AD_ID` permission in each build. The answer is Yes
+from the game's first submission, because the ads and attribution lanes need the ID. Every new build targets
+Android 13 or newer, where a Yes answer and a build with no `AD_ID` stop the release, on the internal track too.
+The ad and Meta SDKs declare the permission, but the default lanes add neither of them.
+
+1. If the project already declares `AD_ID` (step 3), keep it, and skip this list.
+2. Create the folder `Assets/Plugins/Android/AdvertisingId.androidlib`.
+3. In it, create `project.properties` with one line: `android.library=true`.
+4. In it, create `AndroidManifest.xml`: a `manifest` element with the standard Android namespace, whose
+   `package` is the game's Android application id followed by `.advertisingid`. It holds one `uses-permission`
+   element, whose `android:name` is `com.google.android.gms.permission.AD_ID`.
+
+- Unity merges the library's manifest into the app's manifest. When an ad SDK declares the permission later, the
+  merged manifest still has it once.
+- Do not use `Assets/Plugins/Android/AndroidManifest.xml`. The Facebook SDK for Unity writes that file, and the
+  next build takes it as the app's base manifest.
+- If the person says that the game's answer in the Play Console is No, skip this list. Say in the report that the
+  answer must change to Yes before a build with ads or attribution. Never answer No to release an early build.
 
 Let Unity resolve the packages, and read the console. Fix every compile error before step 6.
 
@@ -270,8 +294,10 @@ Report these items:
 - What is left for a person: the Portal steps, the screens that need words (the update wall, the maintenance
   banner, the public id), and the optional lanes as the next work.
 - What comes before the first release build: the Production environment id in the config, and the same currencies,
-  item types, reasons and switches on Production. An operator also names the game's UA environment, the one that
-  the store build for real players uses, in the Portal: **Admin ▸ Games ▸ Edit ▸ UA environment**.
+  item types, reasons and switches on Production. Check the first Release AAB for the advertising ID: the
+  manifest that bundletool's `dump manifest` command prints must hold the `AD_ID` permission. An operator also
+  names the game's UA environment, the one that the store build for real players uses, in the Portal:
+  **Admin ▸ Games ▸ Edit ▸ UA environment**.
 - Other platform features for later, each with its own MCP tools: remote config (`flags.*`, `parameters.*`,
   `configs.*`, applied at boot only), leaderboards, daily rewards, missions, the inbox, news, localization and push
   notifications.

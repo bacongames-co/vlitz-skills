@@ -113,6 +113,10 @@ a preflight is not a readiness pass. The pass runs on the Release AAB that Vlitz
   only. The consent library arrives through the dependency resolver. Force Resolve after you enable it,
   and commit the Android main template and the resolver's dependency files together. The template is the
   evidence, not the setting.
+- **The first build needs the advertising ID.** Play refuses the release of a build with no
+  `com.google.android.gms.permission.AD_ID` when the game's Play Console answer is Yes, on the internal track
+  too, and a readiness pass never starts. Before ads and Meta, nothing in the project declares it. Declare it in
+  `Assets/Plugins/Android/AdvertisingId.androidlib` (`vlitz-setup`, step 5).
 - **The dependency resolver cannot create `Assets/Plugins/Android`.** The first native Android
   dependency fails to copy the main template until that folder exists. Create it, then resolve.
 - **Initialize the Meta SDK after the first scene loads.** `FB.Init` before any scene exists loses its

@@ -43,7 +43,9 @@ Only a person signs a pass off. Claude never does.
 
 ## What a pass needs
 
-- A Release AAB that Vlitz built from a commit on the remote repository.
+- A Release AAB that Vlitz built from a commit on the remote repository, and that Google Play accepted on the
+  internal track. When Play refuses the release, no pass starts. A refusal for the `AD_ID` permission is a
+  repository fix: `vlitz-setup`, step 5.
 - The game's records in Vlitz: package name, ad units, the UA environment.
 - The game's integrations: the store and ad accounts.
 

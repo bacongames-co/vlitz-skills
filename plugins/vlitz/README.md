@@ -41,7 +41,8 @@ it.
   types, economy reasons and ceilings, FTUE steps, and the switches of the analytics, frame time and error
   reports. It never writes Staging or Production.
 - Changes files in your Unity project: folders, assembly definitions, C# interfaces and adapters, EditMode tests,
-  a Vlitz config asset, and a boot object in the first scene.
+  a Vlitz config asset, a boot object in the first scene, and an Android library that declares the advertising ID
+  permission (`com.google.android.gms.permission.AD_ID`).
 - Adds two packages to `Packages/manifest.json`, each at an exact version. Unity downloads them when it resolves
   the packages:
   - `com.vlitz.sdk` 0.72.1, from the npm registry `https://registry.npmjs.org`, as a scoped registry for
