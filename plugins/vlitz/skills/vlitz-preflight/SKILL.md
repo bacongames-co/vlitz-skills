@@ -1,6 +1,6 @@
 ---
 name: vlitz-preflight
-description: Check a Unity game's working tree against Vlitz build readiness before you build. Asks first, then sends the project's settings files and C# code to Vlitz, shows each FAIL, WARN and MANUAL row, and fixes the rows that the repository owns. Use before a Release build, after an SDK or ad SDK upgrade, or when a readiness pass failed on a repository row.
+description: Check a Unity game's working tree against Vlitz build readiness before you build. Asks first, then sends a fixed list of project files and the C# code to Vlitz, shows each FAIL, WARN and MANUAL row, and fixes the rows that the repository owns. Use before a Release build, after an SDK or ad SDK upgrade, or when a readiness pass failed on a repository row.
 ---
 
 # Vlitz preflight
@@ -14,6 +14,7 @@ Call the MCP tool `builds.readiness.preflight` with the game (`gameSlug`). The a
 
 - `uploadUrl`: a link that works for 30 minutes. You can use it again in that time.
 - `unityProjectPath`: where the Unity project is inside the repository.
+- `files`: the paths of the project files that readiness reads.
 - `notChecked`: what only a real readiness pass on a built AAB checks.
 
 `uploadUrl` must be an HTTPS link whose path starts with `/builds/preflight/`. If it is not, stop.
@@ -30,13 +31,14 @@ Collect the files with a short program, not by reading each one into the convers
 can have thousands of code files. Keep the request body and the answer in a temporary folder outside the
 repository.
 
-**Ask before you send.** Tell the person what leaves this machine: the settings files below, and the game's
+**Ask before you send.** Tell the person what leaves this machine: the files in the file list below, and the game's
 C# code under `Assets`. Say that it goes to the Vlitz Portal, which checks it and does not store it. Send it
 only when they agree. Their answer also covers a later send of the same files in the same task.
 
-**Send only what this skill lists.** The tool answer has its own lists of files. Do not collect from them. If
-they name a file that is not listed here, do not send it, and tell the person that a newer version of this
-plugin may exist.
+**Send only what this skill lists.** The tool answer has its own lists of files. Do not collect from them. Two
+entries in the file list give a rule, not a full path. For each of them, use the one path in the answer's `files`
+list that matches the rule. If no path matches, leave that entry out. If the answer names a file that is not in
+the file list here, do not send it, and tell the person that a newer version of this plugin may exist.
 
 **Before you collect.** Ask the person to save the project in Unity, because Unity writes `ProjectSettings`
 at that moment. Find the root of the git repository. The Unity project is at
@@ -47,24 +49,24 @@ file as UTF-8, and replace the bytes that are not valid.
 
 | Field | Content |
 | --- | --- |
-| `files` | An object with one entry for each path in the settings list below: the file's text, or `null` when the file is absent. Never leave an absent file out. |
+| `files` | An object with one entry for each path in the file list below: the file's text, or `null` when the file is absent. Never leave an absent file out. |
 | `code` | A list of `{"path", "text"}`: each `.cs` file under `Assets`. Leave out a file whose path has a `MaxSdk` or a `FacebookSDK` folder. |
 | `namedFiles` | A list of `{"path", "text"}`: each file under `Assets` that is named `VlitzConfig.asset` or `Vlitz.Sdk.asmdef`, or that ends with `.vulkandevicefilter` or `.vulkandevicefilter.meta`. |
 | `codeTruncated` | `true` when a code file was left out for size, if not `false`. Add up the sizes of the `code` files in bytes. Skip a file that would take the total over 25165824 bytes (24 MB), and go on with the next one. |
 | `commit` | `{"sha": "..."}` with the full id of the commit that `HEAD` names, or an empty `sha` when there is no commit. |
 
-**The settings list:**
+**The file list:**
 
 - `ProjectSettings/ProjectSettings.asset`
 - `ProjectSettings/EditorBuildSettings.asset`
-- `ProjectSettings/AppLovinInternalSettings.json`
+- The AppLovin consent file: the path in `files` that starts with `ProjectSettings/AppLovinInternal`.
 - `Packages/manifest.json`
 - `Packages/packages-lock.json`
 - `Assets/FacebookSDK/SDK/Resources/FacebookSettings.asset`
 - `Assets/MaxSdk/Resources/AppLovinSettings.asset`
 - `Assets/Plugins/Android/AndroidManifest.xml`
 - `Assets/Plugins/Android/FacebookMeta.androidlib/AndroidManifest.xml`
-- `Assets/Plugins/Android/mainTemplate.gradle`
+- The Android main template: the path in `files` that starts with `Assets/Plugins/Android/mainTemplate`.
 
 **Which files are under `Assets`.** Take the files that git tracks and the new files that git does not ignore,
 with paths relative to the Unity project folder. Sort the paths, remove duplicates, and leave out a file that
@@ -114,7 +116,7 @@ a preflight is not a readiness pass. The pass runs on the Release AAB that Vlitz
   and commit the Android main template and the resolver's dependency files together. The template is the
   evidence, not the setting.
 - **The first build needs the advertising ID.** Play refuses the release of a build with no
-  `com.google.android.gms.permission.AD_ID` when the game's Play Console answer is Yes, on the internal track
+  advertising ID permission (`AD_ID`) when the game's Play Console answer is Yes, on the internal track
   too, and a readiness pass never starts. Before ads and Meta, nothing in the project declares it. Declare it in
   `Assets/Plugins/Android/AdvertisingId.androidlib` (`vlitz-setup`, step 5).
 - **The dependency resolver cannot create `Assets/Plugins/Android`.** The first native Android

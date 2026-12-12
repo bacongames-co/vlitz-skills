@@ -54,7 +54,7 @@ Call `store.manage` with `action` `versions.publish`. A version is published who
 ### Real money
 
 The store dictates the order. The Play Console makes no in-app product until an uploaded build declares
-`com.android.vending.BILLING`, and a Play product id is permanent: it cannot be renamed or deleted.
+the Play billing permission (`BILLING`), and a Play product id is permanent: it cannot be renamed or deleted.
 
 1. Add `com.unity.purchasing` 5.4.3 or newer to the project. Ship the client lane below. Upload a build to a Play track.
 2. Agree the product ids with the person, and pin them in a test. Create the products in the Play Console.

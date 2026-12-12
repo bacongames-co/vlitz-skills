@@ -1,6 +1,6 @@
 {
   "name": "vlitz",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Integrate the Vlitz Unity SDK in a game (session, economy, analytics, frame time, errors, and on request the store, ads and attribution), check the project before a build, and read or run Vlitz build readiness checks. Needs a Vlitz Portal account.",
   "author": {
     "name": "Vlitz"

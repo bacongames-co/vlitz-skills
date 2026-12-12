@@ -165,7 +165,7 @@ The server or the SDK sends them. A copy from the game counts each one twice, an
 
 - The platform's own events for a new player, a session start and a session end.
 - `purchase.iap.completed`, `purchase.iap.failed`, `ad.rewarded`, ad revenue, IAP orders.
-- `client.ad.shown` and `client.ad.failed` for a Vlitz rewarded ad, and the MAX user id.
+- The SDK's own events for a Vlitz rewarded ad that showed or failed, and the MAX user id.
 - `client.purchase.started` and `client.purchase.failed` when the game buys through `Store.BuyAsync`.
 - The SDK's own device events: a memory warning, a hang, a move to the background, an unclean exit, the exit
   reason, a failed connection and a recovered connection.

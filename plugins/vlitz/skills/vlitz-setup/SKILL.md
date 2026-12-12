@@ -121,7 +121,7 @@ Find these in the code with searches. Do not read every file into the conversati
    MAX scripts in `Assets/MaxSdk`), the Facebook SDK, Firebase, the Google Play referrer library.
 9. **`Application.targetFrameRate`**, and where the game sets it.
 10. **The advertising ID permission.** An Android library or manifest under `Assets/Plugins/Android` that already
-    declares `com.google.android.gms.permission.AD_ID`.
+    declares the `AD_ID` permission.
 
 If a released build already has players with balances on their devices, stop and ask. See "Live players" in
 `references/economy.md`.
@@ -177,7 +177,7 @@ Add these lines to `Packages/manifest.json`. Keep the entries that are already t
 - Never copy the SDK into `Assets/`.
 
 Then declare the advertising ID. Google Play compares the app's answer under **App content ▸ Advertising ID** in
-the Play Console with the `com.google.android.gms.permission.AD_ID` permission in each build. The answer is Yes
+the Play Console with the advertising ID permission (`AD_ID`) in each build. The answer is Yes
 from the game's first submission, because the ads and attribution lanes need the ID. Every new build targets
 Android 13 or newer, where a Yes answer and a build with no `AD_ID` stop the release, on the internal track too.
 The ad and Meta SDKs declare the permission, but the default lanes add neither of them.

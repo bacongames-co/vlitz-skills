@@ -57,7 +57,7 @@ it.
 - Uses git on your machine to find the repository root, the current commit, and the files under `Assets` that git
   tracks or does not ignore. When a file is a Git LFS pointer, it gets the LFS content (`git lfs pull`).
 - Sends one gzip-compressed HTTPS POST to a short-lived upload link that the Vlitz MCP gives, on
-  `https://portal.vlitz.co`. The request holds the project settings files that the skill lists, and the C# code
+  `https://portal.vlitz.co`. The request holds the project files that the skill lists, and the C# code
   under `Assets`. Vlitz checks them, answers with the rows, and does not store them.
 - Proposes a fix for each row that your repository owns, and shows each change before it writes it.
 

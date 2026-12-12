@@ -92,13 +92,13 @@ no banner, because a banner needs words. The report lists it as work for a perso
 - **The public id.** `VlitzServices.Client.PublicId` is set after `StartSession`. Support uses it to find the player
   in the Portal, and the client cannot fetch it later. Copy it into the seam. Show it on the settings screen when the
   game has one, as one line of small text. If the game has no settings screen, list it in the report.
-- **Return context.** `VlitzServices.Client.PlaySessionStarted` fires once per play session, with `LocalDayChanged`,
-  `TimeAway` and `DaysSinceInstall` from the server clock. Subscribe before the first `StartSession`. This setup does
-  not use it. It is the place for daily and comeback content later.
+- **Return context.** Once per play session, `VlitzServices.Client` raises an event with the time away, whether the
+  local day changed, and the days since the first launch, from the server clock. Subscribe before the first
+  `StartSession`. This setup does not use it. It is the place for daily and comeback content later.
 - **Server time.** `VlitzServices.Cache.GetServerTime()` returns the server's Unix seconds after the first handshake.
   Use it for anything that a player can gain by a change to the device clock.
-- **An unknown sign-in.** `allowNewAccountOnUnknownToken` is `true` by default: a saved sign-in that the platform
-  does not know makes a new anonymous account. Keep the default while the game's progress lives on the device.
+- **An unknown sign-in.** By default, a saved sign-in that the platform does not know makes a new anonymous
+  account. Keep the default while the game's progress lives on the device.
 - **Sign-out.** A game with accounts calls `VlitzServices.ClearPlayerState()` on sign-out. It drops the analytics,
   frame time and error queues. Await their `FlushAsync()` first to send the tail. It never clears the economy queue.
 

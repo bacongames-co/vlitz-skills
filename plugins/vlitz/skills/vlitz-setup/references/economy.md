@@ -47,7 +47,7 @@ Pass `gameSlug` and `environmentSlug` on each call. A write on an unprotected en
    - Fields are append-only. `inventory.field.obsolete` retires a field, but its tag stays reserved. Get the fields
      right on the first call.
 3. **Reasons.** Call `economy.faucets.add` for each earn reason, and `economy.sinks.add` for each spend reason.
-   - A key is `<area>.<what>` in lowercase: `round.reward`, `daily.bonus`, `ad.reward`, `shop.buy`, `upgrade.buy`.
+   - A key is `<area>.<what>` in lowercase: `round.reward`, `daily.bonus`, `ad.reward`, `shop.purchase`, `upgrade.cost`.
    - Give each place in code that you will read apart its own key. Keep ad rewards apart from round payouts, and a
      starter grant apart from everything.
    - A faucet key never authorizes a spend. A reason used in both directions goes in both lists.
