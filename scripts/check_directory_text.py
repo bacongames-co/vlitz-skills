@@ -13,12 +13,16 @@ The text can stay in these places only, unless other text names the file or the 
 - the plugin's top-level README, changelog and license;
 - the link fields of plugin.json and .mcp.json, such as homepage and url.
 
-A line that the plugin needs goes in ALLOWED, with its reason, and the same reason goes in an
-appeal if the directory refuses it. An allowed line that changes or goes away fails this check,
-so each exception is a decision.
+A dotted name looks like a web address to the directory when a part after the first one is a
+top-level domain: it refused builds.readiness.run (.run), shop.buy (.buy) and window.top (.top).
+The domains come from the IANA list in tlds-alpha-by-domain.txt, case ignored. A file name that
+ends in .md is not checked: the directory accepted SKILL.md. Hook names match inside a longer
+name: the directory refused PlaySessionStarted, which holds SessionStart.
 
-Dotted MCP tool names, such as builds.readiness.run, are not checked: the skills must name the
-tools exactly. If the directory refuses one, appeal.
+A line that the plugin needs goes in ALLOWED, and a name that the plugin needs goes in
+ALLOWED_NAMES, each with its reason. The same reason goes in an appeal if the directory refuses
+it. An allowed line or name that changes or goes away fails this check, so each exception is a
+decision.
 
 The check also reads the YAML front matter of each skill, command and agent file, because the
 directory refuses a plugin whose front matter does not parse.
@@ -33,7 +37,6 @@ import sys
 I = re.I
 CATEGORIES = [
     ("a web address", re.compile(r"\b(?:https?|wss?)://|\bwww\.", I)),
-    ("a bare domain", re.compile(r"\b(?:[a-z0-9-]+\.)+(?:com|co|io|net|org|dev|app|ai|gg|xyz|cloud|tech|games|me|tv)\b(?![\w-])")),
     ("an email address", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("an install step", re.compile(r"\b(?:un|re)?install(?:s|ed|ing|ation|ers?)?\b", I)),
     ("a download", re.compile(r"\bdownload\w*", I)),
@@ -49,8 +52,12 @@ CATEGORIES = [
     ("a settings or credentials file", re.compile(
         r"\.mcp\.json|settings(?:\.local)?\.json|(?<![\w.])\.env\b|\.npmrc|\.netrc|\.pypirc|credentials?\.json"
         r"|\bcredentials?\b", I)),
+    ("a credential name", re.compile(r"(?i:\b(?:tokens?|passwords?|secrets?|api[ _-]?keys?)\b)|(?<=[a-z])(?:Token|Password|Secret|ApiKey)")),
     ("an agent file name", re.compile(r"\b(?:CLAUDE|AGENTS|GEMINI)\.md\b")),
-    ("a hook", re.compile(r"\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b|\bhooks?\b|\bsub-?agents?\b", I)),
+    # Case kept, and no word edge: a hook name inside a longer name matches.
+    ("a hook", re.compile(
+        r"SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStart|SubagentStop|PreCompact"
+        r"|PostCompact|PermissionRequest|(?i:\bhooks?\b|\bsub-?agents?\b)")),
     ("a Claude Code option", re.compile(r"(?<![\w-])--[A-Za-z][\w-]*")),
     ("a character code", re.compile(r"&#x?[0-9a-fA-F]+;|&(?:amp|lt|gt|quot|apos|nbsp);")),
     ("code that looks like an address", re.compile(r"\b(?:window|document|location|navigator|globalThis)\.[a-z]")),
@@ -66,13 +73,30 @@ ALLOWED = {
     ("plugins/vlitz/skills/vlitz-setup/SKILL.md",
      '"com.endel.nativewebsocket": "https://github.com/endel/NativeWebSocket.git?path=/NativeWebSocket/Assets#e51e38a42aa7e7992f5225d8ea42662abbda75a8"'):
         "The SDK's socket, at a pinned commit. Without it, VlitzServices.Initialize throws.",
-    ("plugins/vlitz/skills/vlitz-preflight/SKILL.md",
-     "- `ProjectSettings/AppLovinInternalSettings.json`"):
-        "Preflight sends a fixed list of files, which the person approves. Readiness reads this file.",
-    ("plugins/vlitz/skills/vlitz-preflight/SKILL.md",
-     "- `Assets/Plugins/Android/mainTemplate.gradle`"):
-        "Preflight sends a fixed list of files, which the person approves. Readiness reads this file.",
 }
+
+# Dotted names the plugin needs, which a part makes look like a web address, with the reason.
+UNITY_PACKAGE = "A Unity package name, in reverse-domain form. The setup checks the game's manifest for it."
+SDK_NAME = "A C# name in the Vlitz Unity SDK. The game's code calls it."
+ALLOWED_NAMES = {
+    "com.applovin.mediation.ads": UNITY_PACKAGE + " The SDK's ad adapter compiles only when it is present.",
+    "com.unity.mobile.notifications": UNITY_PACKAGE + " The SDK's notifications compile only when it is present.",
+    "com.google.android.gms.permission.AD_ID":
+        "The Android permission name that the setup writes into the game's manifest. Without it, Google Play "
+        "refuses the release.",
+    "project.properties": "The file that makes a folder an Android library in Unity. The setup creates it.",
+    "VlitzServices.Ads": SDK_NAME,
+    "Vlitz.Ads.Providers.AppLovinMaxAdProvider": SDK_NAME,
+    "VlitzServices.Store": SDK_NAME,
+    "Vlitz.Store.Providers.UnityIapStoreProvider": SDK_NAME,
+    "VlitzServices.Analytics": SDK_NAME,
+    "VlitzServices.Analytics.FlushAsync": SDK_NAME,
+    "VlitzServices.Errors.Report": SDK_NAME,
+    "client.report.rejected": "A Vlitz analytics event name, which the check step reads through the MCP.",
+}
+
+DOMAIN_LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tlds-alpha-by-domain.txt")
+DOTTED_NAME = re.compile(r"(?<![\w.-])[A-Za-z0-9_][\w-]*(?:\.[\w-]+)+")
 
 # Files at a plugin's root where the text may stay.
 EXEMPT_ROOT_FILE = re.compile(r"^(?:README|CHANGELOG|LICENSE|LICENCE)(?:\.[A-Za-z]+)?$", I)
@@ -92,8 +116,30 @@ def plugin_roots(files):
     return sorted(path[: -len(suffix)] for path in files if path.endswith(suffix))
 
 
-def scan_line(path, number, line, problems, allowed_seen):
+def read_domains():
+    with open(DOMAIN_LIST, encoding="utf-8") as handle:
+        return {line.strip().lower() for line in handle if line.strip() and not line.startswith("#")}
+
+
+DOMAINS = read_domains()
+
+
+def address_like_names(line, names_seen):
+    """Dotted names in which a part after the first one is a top-level domain."""
+    for match in DOTTED_NAME.finditer(line):
+        name = match.group(0)
+        parts = name.split(".")
+        if parts[-1] == "md" or not any(part.lower() in DOMAINS for part in parts[1:]):
+            continue
+        if name in ALLOWED_NAMES:
+            names_seen.add(name)
+            continue
+        yield name
+
+
+def scan_line(path, number, line, problems, allowed_seen, names_seen):
     hits = [(what, match.group(0)) for what, pattern in CATEGORIES for match in pattern.finditer(line)]
+    hits += [("a name that looks like a web address", name) for name in address_like_names(line, names_seen)]
     if not hits:
         return
     key = (path, line.strip())
@@ -104,7 +150,7 @@ def scan_line(path, number, line, problems, allowed_seen):
         problems.append(f"{path}:{number}: {what}: {text!r}")
 
 
-def scan_json(path, text, problems, allowed_seen):
+def scan_json(path, text, problems, allowed_seen, names_seen):
     """Scan every string value of a JSON file except the values of link fields. Keys are field names, not text."""
     try:
         data = json.loads(text)
@@ -122,7 +168,7 @@ def scan_json(path, text, problems, allowed_seen):
             for index, value in enumerate(node):
                 walk(value, f"{where}[{index}]")
         elif isinstance(node, str):
-            scan_line(path, where, node, problems, allowed_seen)
+            scan_line(path, where, node, problems, allowed_seen, names_seen)
 
     walk(data, "$")
 
@@ -150,7 +196,7 @@ def check_front_matter(path, text, problems):
 def main():
     files = tracked_files()
     roots = plugin_roots(files)
-    problems, allowed_seen = [], set()
+    problems, allowed_seen, names_seen = [], set(), set()
     yaml_missing = False
     scanned = 0
     for root in roots:
@@ -167,15 +213,17 @@ def main():
                 continue
             scanned += 1
             if path.endswith(".json"):
-                scan_json(path, text, problems, allowed_seen)
+                scan_json(path, text, problems, allowed_seen, names_seen)
             else:
                 for number, line in enumerate(text.splitlines(), 1):
-                    scan_line(path, number, line, problems, allowed_seen)
+                    scan_line(path, number, line, problems, allowed_seen, names_seen)
             if FRONT_MATTER_FILE.search("/" + relative) and not check_front_matter(path, text, problems):
                 yaml_missing = True
 
     for key in sorted(set(ALLOWED) - allowed_seen):
         problems.append(f"{key[0]}: an allowed line is gone or changed. Update ALLOWED, and check the reason: {key[1]!r}")
+    for name in sorted(set(ALLOWED_NAMES) - names_seen):
+        problems.append(f"an allowed name is no longer in the plugin. Remove it from ALLOWED_NAMES: {name!r}")
 
     for problem in problems:
         print(problem)
@@ -191,8 +239,9 @@ def main():
     if problems:
         print(f"{len(problems)} problem(s). Move the text to the plugin's README, or describe the step without it.")
         return 1
-    print(f"OK: {scanned} files in {len(roots)} plugin(s), {len(CATEGORIES)} categories, "
-          f"{len(allowed_seen)} allowed line(s), no match.")
+    print(f"OK: {scanned} files in {len(roots)} plugin(s), {len(CATEGORIES) + 1} categories, "
+          f"{len(DOMAINS)} top-level domains, {len(allowed_seen)} allowed line(s), "
+          f"{len(names_seen)} allowed name(s), no match.")
     return 0
 
 
